@@ -147,7 +147,7 @@
       crossorigin="anonymous"
     ></script>
     <!--end::Required Plugin(Bootstrap 5)--><!--begin::Required Plugin(AdminLTE)-->
-    <script src="asset{{'backend/js/adminlte.js'}}"></script>
+    <script src="{{ asset('backend/js/adminlte.js') }}"></script>
     <!--end::Required Plugin(AdminLTE)-->
     <!--begin::OverlayScrollbars Configure-->
     <script>
@@ -196,15 +196,18 @@
 
     <!-- sortablejs -->
     <script>
-      new Sortable(document.querySelector('.connectedSortable'), {
-        group: 'shared',
-        handle: '.card-header',
-      });
+      const sortable = document.querySelector('.connectedSortable');
+      if (sortable) {
+        new Sortable(sortable, {
+          group: 'shared',
+          handle: '.card-header',
+        });
 
-      const cardHeaders = document.querySelectorAll('.connectedSortable .card-header');
-      cardHeaders.forEach((cardHeader) => {
-        cardHeader.style.cursor = 'move';
-      });
+        const cardHeaders = sortable.querySelectorAll('.card-header');
+        cardHeaders.forEach((cardHeader) => {
+          cardHeader.style.cursor = 'move';
+        });
+      }
     </script>
 
     <!-- Chart.js + AdminLTE chart theme -->
@@ -376,52 +379,54 @@
       // IT'S ALL JUST JUNK FOR DEMO
       // ++++++++++++++++++++++++++++++++++++++++++
 
-      const { areaFill } = globalThis.lteChartTheme;
-
-      new Chart(document.querySelector('#revenue-chart'), {
-        type: 'line',
-        data: {
-          labels: ["Jan '23", "Feb '23", "Mar '23", "Apr '23", "May '23", "Jun '23", "Jul '23"],
-          datasets: [
-            {
-              label: 'Digital Goods',
-              data: [28, 48, 40, 19, 86, 27, 90],
-              borderColor: '#0d6efd',
-              backgroundColor: areaFill('#0d6efd'),
-              pointBackgroundColor: '#0d6efd',
-              fill: true,
-              tension: 0.4,
+      const revenueChart = document.querySelector('#revenue-chart');
+      if (revenueChart) {
+        const { areaFill } = globalThis.lteChartTheme;
+        new Chart(revenueChart, {
+          type: 'line',
+          data: {
+            labels: ["Jan '23", "Feb '23", "Mar '23", "Apr '23", "May '23", "Jun '23", "Jul '23"],
+            datasets: [
+              {
+                label: 'Digital Goods',
+                data: [28, 48, 40, 19, 86, 27, 90],
+                borderColor: '#0d6efd',
+                backgroundColor: areaFill('#0d6efd'),
+                pointBackgroundColor: '#0d6efd',
+                fill: true,
+                tension: 0.4,
+              },
+              {
+                label: 'Electronics',
+                data: [65, 59, 80, 81, 56, 55, 40],
+                borderColor: '#20c997',
+                backgroundColor: areaFill('#20c997'),
+                pointBackgroundColor: '#20c997',
+                fill: true,
+                tension: 0.4,
+              },
+            ],
+          },
+          options: {
+            plugins: {
+              legend: {
+                display: false,
+              },
+              tooltip: {
+                callbacks: {
+                  title: ([item]) =>
+                    `${new Date(2023, item.dataIndex).toLocaleString('en', { month: 'long' })} 2023`,
+                },
+              },
             },
-            {
-              label: 'Electronics',
-              data: [65, 59, 80, 81, 56, 55, 40],
-              borderColor: '#20c997',
-              backgroundColor: areaFill('#20c997'),
-              pointBackgroundColor: '#20c997',
-              fill: true,
-              tension: 0.4,
-            },
-          ],
-        },
-        options: {
-          plugins: {
-            legend: {
-              display: false,
-            },
-            tooltip: {
-              callbacks: {
-                title: ([item]) =>
-                  `${new Date(2023, item.dataIndex).toLocaleString('en', { month: 'long' })} 2023`,
+            scales: {
+              y: {
+                beginAtZero: true,
               },
             },
           },
-          scales: {
-            y: {
-              beginAtZero: true,
-            },
-          },
-        },
-      });
+        });
+      }
     </script>
 
     <!-- jsvectormap -->
@@ -439,14 +444,21 @@
     <!-- jsvectormap -->
     <script>
       // World map by jsVectorMap
-      new jsVectorMap({
-        selector: '#world-map',
-        map: 'world',
-      });
+      if (document.querySelector('#world-map') && globalThis.jsVectorMap) {
+        new jsVectorMap({
+          selector: '#world-map',
+          map: 'world',
+        });
+      }
 
       // Sparkline charts
-      const sparkline = (selector, data) =>
-        new Chart(document.querySelector(selector), {
+      const sparkline = (selector, data) => {
+        const canvas = document.querySelector(selector);
+        if (!canvas) {
+          return;
+        }
+
+        new Chart(canvas, {
           type: 'line',
           data: {
             labels: data.map((value, index) => index + 1),
@@ -475,6 +487,7 @@
             },
           },
         });
+      };
 
       sparkline('#sparkline-1', [1000, 1200, 920, 927, 931, 1027, 819, 930, 1021]);
       sparkline('#sparkline-2', [515, 519, 520, 522, 652, 810, 370, 627, 319, 630, 921]);
